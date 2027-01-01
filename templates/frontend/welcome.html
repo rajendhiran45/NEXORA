@@ -1,0 +1,9 @@
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Welcome | NEXORA</title><link rel="stylesheet" href="{% static 'css/nexora.css' %}?v=4"></head>
+<body class="auth-page"><main class="auth-layout"><section class="auth-story"><a class="auth-brand" href="/"><span class="brand-mark">N</span> NEXORA</a>
+<div class="story-content"><span class="story-kicker">BUSINESS WORKSPACE</span><h1>Welcome to<br><em>NEXORA.</em></h1><p>Manage billing, stock and branch operations with access designed for your role.</p></div></section>
+<section class="auth-form-wrap"><div class="auth-card"><h2>Get started</h2><p class="auth-subtitle">Sign in to your existing account or register a new business as its owner.</p>
+<div class="portal-form"><a class="primary-button" href="{% url 'login' %}">Sign in</a><a class="outline-button" href="{% url 'register' %}">Register a business</a></div>
+<h3>Account roles</h3><p><b>Developer</b> — access all businesses and branches for troubleshooting.</p>
+<p><b>Owner</b> — manage the business, branches and managers.</p>
+<p><b>Branch manager</b> — manage assigned branches and assign employees.</p>
+<p><b>Employee</b> — create bills and view inventory in assigned branches.</p></div></section></main></body></html>

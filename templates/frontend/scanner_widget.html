@@ -1,0 +1,5 @@
+<div class="scanner-widget" data-scanner-mode="{{ scanner_mode }}">
+ <label>Scan or enter barcode / SKU<input class="scanner-code" type="text" autocomplete="off" maxlength="80" placeholder="Scan with a USB scanner or type a code"></label>
+ <div class="scanner-actions"><button type="button" class="outline-button scanner-submit">{{ scanner_action|default:'Use code' }}</button><button type="button" class="outline-button scanner-camera">Start camera</button><button type="button" class="outline-button scanner-stop" hidden>Stop camera</button></div>
+ <video class="scanner-video" playsinline muted hidden></video><p class="scanner-status" role="status" aria-live="polite"></p>
+</div>

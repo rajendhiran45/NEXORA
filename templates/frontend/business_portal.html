@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | NEXORA{% endblock %}
+{% block breadcrumb %}{{ page_title }}{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">{% if mode == 'developer' %}DEVELOPER ACCESS{% else %}BUSINESS MANAGEMENT{% endif %}</span><h1>{{ page_title }}</h1>
+<p>{% if mode == 'developer' %}View businesses registered by their owners.{% elif business %}Manage branch assignments and team access for {{ business.name }}.{% else %}Choose a business to manage.{% endif %}</p></div></section>
+{% if mode == 'developer' or mode == 'choose' %}
+<section class="panel portal-panel"><h2>Businesses</h2>{% for b in businesses %}
+<div class="portal-row"><span><b>{{ b.name }}</b><small>{{ b.city }}</small></span><a class="outline-button" href="{% url 'business-settings-id' b.pk %}">Manage business</a></div>
+{% empty %}<p>No businesses yet.</p>{% endfor %}</section>
+{% elif mode == 'settings' %}
+{% if can_edit_details %}<details class="panel portal-panel" {% if details_form.is_bound %}open{% endif %}><summary>Company details and billing settings</summary>
+<form method="post" class="portal-form">{% csrf_token %}<input type="hidden" name="action" value="details">{{ details_form.as_p }}<button class="primary-button">Save company details</button></form></details>{% endif %}
+<section class="team-intro"><h2>Your branches</h2><p>Each branch can have one manager. Employees are listed under the branches they work in.</p></section>
+<div class="branch-cards">
+{% for branch in branches %}
+<article class="panel portal-panel branch-card">
+<h3>{{ branch.name }}</h3><p>{{ branch.city }}</p>
+<div class="branch-section"><h4>Branch manager</h4>
+{% if branch.manager %}<p>{{ branch.manager.display_label }}</p>{% else %}<p>No manager assigned</p>{% endif %}</div>
+<div class="branch-section"><h4>Employees</h4>
+<ul>{% for assignment in branch.visible_employees %}<li>{{ assignment.member.display_label }}</li>
+{% empty %}<li>No employees assigned</li>{% endfor %}</ul></div>
+</article>
+{% empty %}<p>No branches yet.</p>{% endfor %}
+</div>
+<section class="team-intro"><h2>Manage branches and team</h2><p>Choose an action below.</p></section>
+<div class="team-actions">
+{% if can_manage_branches %}<details class="panel portal-panel" {% if branch_form.is_bound %}open{% endif %}><summary>Add a branch</summary>
+<form method="post" class="portal-form">{% csrf_token %}<input type="hidden" name="action" value="branch">{{ branch_form.as_p }}<button class="primary-button">Add branch</button></form></details>{% endif %}
+<details class="panel portal-panel" {% if team_form.is_bound %}open{% endif %}><summary>Create a team account</summary>
+<p>{% if can_manage_branches %}Create an employee or branch manager account.{% else %}Create an employee account for an assigned branch.{% endif %}</p>
+<form method="post" class="portal-form">{% csrf_token %}<input type="hidden" name="action" value="team">{{ team_form.as_p }}<button class="primary-button">Create account</button></form></details>
+<details class="panel portal-panel" {% if employee_form.is_bound %}open{% endif %}><summary>Assign an employee</summary>
+{% if can_manage_branches %}<p>Selecting a manager changes their role to employee and removes their management access to all branches.</p>{% endif %}
+<form method="post" class="portal-form">{% csrf_token %}<input type="hidden" name="action" value="assign">{{ employee_form.as_p }}<button class="primary-button">Assign as employee</button></form></details>
+{% if can_manage_branches %}<details class="panel portal-panel" {% if manager_form.is_bound %}open{% endif %}><summary>Assign or change a manager</summary>
+<p>Changing a manager removes the previous manager from that branch. Promoting an employee clears their employee assignments.</p>
+<form method="post" class="portal-form">{% csrf_token %}{{ manager_form.as_p }}
+<input type="hidden" name="action" value="replace_manager"><button class="primary-button">Set branch manager</button></form></details>{% endif %}
+{% if can_edit_details %}<details class="panel portal-panel" {% if reset_form.is_bound %}open{% endif %}><summary>Reset team password</summary>
+<p>Set a new password for an employee or manager. Existing passwords cannot be displayed.</p>
+<form method="post" class="portal-form">{% csrf_token %}<input type="hidden" name="action" value="password">{{ reset_form.as_p }}<button class="primary-button">Reset password</button></form></details>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

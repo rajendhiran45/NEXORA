@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Bill #{{ sale.pk }} | NEXORA{% endblock %}
+{% block breadcrumb %}Invoice{% endblock %}
+{% block content %}
+<div class="heading-actions no-print"><a class="outline-button" href="{% url 'billing' %}">← Billing</a><a class="outline-button" href="{% url 'invoice-pdf' sale.pk %}">Download PDF</a><button class="primary-button" type="button" onclick="window.print()">Print invoice</button></div>
+<article class="panel portal-panel invoice"><span class="eyebrow">INVOICE</span><h1>{{ sale.branch.business.name }}</h1>
+<p>{{ sale.branch.name }} · {{ sale.branch.city }}</p><h2>Invoice #{{ sale.pk }}</h2><p>{{ sale.created_at|date:"d M Y, H:i" }} · {{ sale.customer.name|default:"Walk-in customer" }}</p>
+<div class="table-wrap"><table class="nexora-table"><thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>
+{% for item in sale.items.all %}<tr><td>{{ item.product.name }}</td><td>{{ item.quantity }}</td><td>₹{{ item.unit_price }}</td><td>₹{{ item.line_total }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="invoice-totals"><p>Subtotal <b>₹{{ sale.subtotal }}</b></p><p>Tax ({{ sale.tax_rate }}%) <b>₹{{ sale.tax_amount }}</b></p><p>Discount ({{ sale.discount_percent }}%) <b>₹{{ sale.discount_amount }}</b></p><p>Points redeemed <b>{{ sale.points_redeemed }}</b></p><p>Loyalty discount <b>₹{{ sale.loyalty_discount }}</b></p><p>Points earned <b>{{ sale.points_earned }}</b></p><h2>Total ₹{{ sale.total_amount }}</h2></div></article>
+{% endblock %}

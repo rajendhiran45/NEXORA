@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% load static %}{% block title %}Barcode Scanner | NEXORA{% endblock %}{% block breadcrumb %}Barcode Scanner{% endblock %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">INVENTORY TOOLS</span><h1>Barcode Scanner</h1><p>Find branch stock by barcode or product code. Managers and owners can assign barcodes.</p></div></section>
+<section class="panel portal-panel"><form method="get" id="barcode-lookup-form" class="portal-form"><label>Branch<select name="branch" required><option value="">Choose a branch</option>{% for b in branches %}<option value="{{ b.pk }}" {% if branch.pk == b.pk %}selected{% endif %}>{{ b.business.name }} · {{ b.name }}</option>{% endfor %}</select></label>
+<input type="hidden" name="code" id="lookup-code" value="{{ code }}">{% include 'frontend/scanner_widget.html' with scanner_mode='lookup' scanner_action='Find product' %}</form></section>
+{% if branch %}<section class="panel portal-panel insight-section"><h2>{% if code %}Matching products{% else %}Branch products{% endif %}</h2>
+{% for stock in matches %}<article class="portal-row"><span><b>{{ stock.product.name }}</b><small>{{ stock.product.sku }} · {{ stock.quantity }} available · Barcode {{ stock.product.barcode|default:'Not assigned' }}</small></span>
+{% if can_edit %}<form method="post" class="scanner-edit">{% csrf_token %}<input type="hidden" name="branch" value="{{ branch.pk }}"><input type="hidden" name="stock" value="{{ stock.pk }}"><label>Barcode <input name="barcode" maxlength="80" value="{{ stock.product.barcode|default_if_none:'' }}"></label><button class="outline-button">Save</button></form>{% endif %}</article>
+{% empty %}<p>No matching stock found in this branch.</p>{% endfor %}</section>{% endif %}
+{% endblock %}{% block extra_js %}<script src="{% static 'js/scanner.js' %}?v=1"></script>{% endblock %}

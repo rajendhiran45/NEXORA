@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in | NEXORA</title>
+<link rel="stylesheet" href="{% static 'css/nexora.css' %}?v=10">
+</head>
+<body class="auth-page login-page">
+<main class="login-layout">
+ <section class="login-intro" aria-label="NEXORA workspace introduction">
+  <a class="auth-brand" href="/"><span class="brand-mark">N</span> NEXORA</a>
+  <div class="login-story">
+   <span class="login-kicker">OPERATIONS WORKSPACE</span>
+   <h1>Your business,<br><em>in focus.</em></h1>
+   <p>Manage your branches, inventory and billing from one connected workspace.</p>
+  </div>
+  <div class="login-visual" aria-hidden="true">
+   <div class="character-stage">{% include 'frontend/login_character.html' %}</div>
+   <span class="orbit-node node-stock">▦ <b>Inventory</b></span>
+   <span class="orbit-node node-billing">▤ <b>Billing</b></span>
+   <span class="orbit-node node-branch">◇ <b>Branches</b></span>
+  </div>
+  <div class="login-foot">NEXORA · OPERATIONS INTELLIGENCE</div>
+ </section>
+ <section class="login-form-panel">
+  <div class="login-form-content">
+   <span class="login-kicker">ACCOUNT ACCESS</span>
+   <h2>Welcome back</h2><p class="login-subtitle">Sign in with your workspace credentials.</p>
+   {% if form.errors %}<div class="notice-card notice-error" role="alert"><span class="notice-symbol" aria-hidden="true">!</span><div><strong>Sign-in unsuccessful</strong><p>Check your username and password.</p></div></div>{% endif %}
+   <form method="post" class="login-form">
+    {% csrf_token %}
+    <label for="id_username">Username</label>
+    <div class="login-input"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><input id="id_username" name="username" autocomplete="username" placeholder="Enter your username" required autofocus></div>
+    <label for="id_password">Password</label>
+    <div class="login-input"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="id_password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+     <button type="button" class="eye-toggle" data-toggle-password="id_password" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="eye-open" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10 5.2A12 12 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 3.9M6 6.7A19 19 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 4-.8"/></svg></button>
+    </div>
+    <p class="caps-warning" id="caps-warning" hidden>Caps Lock is on.</p>
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+   </form>
+   <p class="login-register">New business? <a href="{% url 'register' %}">Register as an owner</a></p>
+  </div>
+ </section>
+</main>
+<script src="{% static 'js/nexora.js' %}?v=8"></script>
+</body></html>

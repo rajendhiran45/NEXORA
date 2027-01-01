@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: nexora-demo
+    runtime: python
+    plan: free
+    buildCommand: bash scripts/render-build.sh
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
+    healthCheckPath: /healthz/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.4
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: 'False'
+      - key: DJANGO_TRUST_PROXY_SSL
+        value: 'True'
+      - key: NEXORA_INLINE_TASKS
+        value: 'True'
+      - key: DATABASE_URL
+        sync: false

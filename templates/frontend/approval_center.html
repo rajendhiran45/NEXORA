@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Approval Center | NEXORA{% endblock %}{% block breadcrumb %}Approval Center{% endblock %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">PURCHASE CONTROL</span><h1>Approval Center</h1><p>Review purchase requests for your accessible branches. Approved orders can receive goods.</p></div></section>
+<section class="insight-section">{% for a in approvals %}<article class="panel portal-panel approval-item"><div class="panel-heading"><div><span class="panel-kicker">PURCHASE ORDER #{{ a.order.pk }}</span><h3>{{ a.order.supplier.name }}</h3><p>{{ a.order.branch.business.name }} · {{ a.order.branch.name }}</p></div><span class="panel-tag">{{ a.get_status_display }}</span></div>
+<p><b>₹{{ a.order.total_amount|floatformat:2 }}</b> · Requested by {{ a.requested_by.username }} · {{ a.requested_at|date:'d M Y, H:i' }}</p>
+{% if a.note %}<p>Review note · {{ a.note }}</p>{% endif %}
+{% if a.status == 'PENDING' and can_review %}<form method="post" action="{% url 'decide-approval' a.pk %}" class="insight-filter">{% csrf_token %}<label>Review note (optional)<input name="note" maxlength="500" placeholder="Add a note"></label><button class="primary-button" name="decision" value="APPROVED">Approve</button><button class="outline-button" name="decision" value="REJECTED">Reject</button></form>{% endif %}</article>
+{% empty %}<div class="panel portal-panel">No purchase approval requests yet. New purchase orders appear here automatically.</div>{% endfor %}</section>
+{% endblock %}

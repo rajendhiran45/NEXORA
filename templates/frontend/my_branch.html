@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}My Branch | NEXORA{% endblock %}
+{% block breadcrumb %}My Branch{% endblock %}
+{% block content %}
+<section class="page-heading"><div><h1>My Branch</h1><p>Your assigned workplace.</p></div></section>
+<article class="panel portal-panel"><h2>{{ branch.name }}</h2><p>{{ branch.business.name }} · {{ branch.city }}</p>
+<p>{{ branch.address }}</p><h3>Branch manager</h3><p>{% if branch.manager %}{{ branch.manager.user.get_full_name|default:branch.manager.user.username }}{% else %}No manager assigned{% endif %}</p></article>
+{% endblock %}

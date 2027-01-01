@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Billing & Invoices | NEXORA{% endblock %}
+{% block breadcrumb %}Billing & Invoices{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">SALES DESK</span><h1>Billing & Invoices</h1><p>Billing for {{ branch.name }} · {{ branch.business.name }}</p></div></section>
+<section class="panel portal-panel"><h2>Create an invoice</h2>
+{% if errors %}<div class="notice-card notice-error" role="alert"><span class="notice-symbol" aria-hidden="true">!</span><div><strong>Invoice could not be created</strong>{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}
+<form method="post" class="portal-form" id="billing-form" data-tax="{{ branch.business.tax_rate }}" data-point-value="{{ branch.business.loyalty_point_value }}">
+{% csrf_token %}
+{% include 'frontend/scanner_widget.html' with scanner_mode='billing' %}
+<label>Customer<select name="customer"><option value="">Walk-in customer</option>{% for customer in customers %}<option value="{{ customer.pk }}" data-points="{{ customer.loyalty_points }}" {% if selected_customer == customer.pk|stringformat:'s' %}selected{% endif %}>{{ customer.name }} · {{ customer.phone }} · {{ customer.loyalty_points }} points</option>{% endfor %}</select></label>
+<div id="bill-items">{% for product_id, quantity in bill_rows %}<div class="bill-item"><label>Product<select name="product" required><option value="">Select product</option>{% for product in products %}<option value="{{ product.pk }}" data-price="{{ product.selling_price }}" data-sku="{{ product.sku }}" data-barcode="{{ product.barcode|default_if_none:'' }}" {% if product_id == product.pk|stringformat:'s' %}selected{% endif %}>{{ product.name }} · {{ product.sku }} · ₹{{ product.selling_price }}</option>{% endfor %}</select></label>
+<label>Quantity<input name="quantity" type="number" min="1" value="{{ quantity }}" required></label><button type="button" class="outline-button remove-bill-item">Remove</button></div>{% endfor %}</div>
+<button type="button" class="outline-button" id="add-bill-item">＋ Add product</button>
+<div class="bill-amounts"><label>Discount (%)<input name="discount_percent" type="number" min="0" max="100" step=".01" value="{{ posted.discount_percent|default:'0' }}"></label>
+<label>Redeem points<input name="points_redeemed" type="number" min="0" step="1" value="{{ posted.points_redeemed|default:'0' }}"></label></div>
+<p id="bill-breakdown">Tax calculated automatically.</p><p id="bill-estimate" class="bill-total">Estimated total ₹0.00</p>
+<button class="primary-button" type="submit">Create invoice</button>
+</form></section>
+<details class="panel portal-panel"><summary>Add a customer</summary>
+<form method="post" action="{% url 'add-billing-customer' %}" class="portal-form">{% csrf_token %}
+<label>Customer name<input name="name" required maxlength="150"></label>
+<label>Phone number<input name="phone" type="tel" required maxlength="20"></label>
+<label>Email (optional)<input name="email" type="email"></label>
+<button class="primary-button">Save customer</button></form></details>
+<section class="panel portal-panel"><h2>Recent invoices</h2><div class="table-wrap"><table class="nexora-table"><thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Total</th><th></th></tr></thead><tbody>
+{% for sale in sales %}<tr><td>#{{ sale.pk }}</td><td>{{ sale.customer.name|default:"Walk-in" }}</td><td>{{ sale.created_at|date:"d M Y" }}</td><td>₹{{ sale.total_amount }}</td><td><a href="{% url 'bill-detail' sale.pk %}">View</a> · <a href="{% url 'bill-print' sale.pk %}" target="_blank" rel="noopener">Print</a></td></tr>
+{% empty %}<tr><td colspan="5">No invoices yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/billing.js' %}?v=2"></script><script src="{% static 'js/scanner.js' %}?v=1"></script>{% endblock %}

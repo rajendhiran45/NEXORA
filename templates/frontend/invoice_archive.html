@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Invoice PDFs | NEXORA{% endblock %}{% block breadcrumb %}Invoice PDFs{% endblock %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">BILLING RECORDS</span><h1>Invoice PDFs</h1><p>Download invoices from your accessible branches.</p></div></section>
+<section class="panel portal-panel"><div class="table-wrap"><table class="nexora-table"><thead><tr><th>Invoice</th><th>Branch</th><th>Customer</th><th>Date</th><th>Total</th><th></th></tr></thead><tbody>
+{% for sale in page_obj %}<tr><td>#{{ sale.pk }}</td><td>{{ sale.branch.name }}</td><td>{{ sale.customer.name|default:'Walk-in' }}</td><td>{{ sale.created_at|date:'d M Y' }}</td><td>₹{{ sale.total_amount }}</td><td><a class="outline-button" href="{% url 'invoice-pdf' sale.pk %}">Download PDF</a></td></tr>{% empty %}<tr><td colspan="6">No invoices yet.</td></tr>{% endfor %}</tbody></table></div>
+<div class="insight-filter">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next →</a>{% endif %}</div></section>
+{% endblock %}

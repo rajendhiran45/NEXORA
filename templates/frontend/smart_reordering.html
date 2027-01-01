@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Smart Reordering | NEXORA{% endblock %}{% block breadcrumb %}Smart Reordering{% endblock %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">INVENTORY PLANNING</span><h1>Smart Reordering</h1><p>Review suggested purchases for your accessible branches.</p></div></section>
+<p class="form-footnote">Suggestions use the last 30 days of sales, a 7-day lead time and a 21-day coverage target. Minimum stock thresholds apply. Pending and ordered quantities are deducted.</p>
+<section class="insight-section">{% for row in suggestions %}<article class="panel portal-panel"><div class="panel-heading"><div><span class="panel-kicker">{{ row.stock.branch.business.name }} · {{ row.stock.branch.name }}</span><h3>{{ row.stock.product.name }}</h3><p>{{ row.stock.product.sku }}</p></div><span class="panel-tag">Suggest {{ row.suggested }} units</span></div>
+<p>Available {{ row.stock.quantity }} · Incoming {{ row.incoming }} · Sold in 30 days {{ row.sold }} · Reorder trigger {{ row.trigger }}</p>
+{% if row.can_order and row.suppliers %}<form method="post" class="insight-filter">{% csrf_token %}<input type="hidden" name="stock" value="{{ row.stock.pk }}"><label>Supplier<select name="supplier" required><option value="">Choose supplier</option>{% for supplier in row.suppliers %}<option value="{{ supplier.pk }}">{{ supplier.name }}</option>{% endfor %}</select></label><label>Quantity<input name="quantity" type="number" min="1" max="{{ row.suggested }}" value="{{ row.suggested }}" required></label><button class="primary-button">Request purchase approval</button></form>
+{% elif not row.suppliers %}<p>Add a supplier for this business before ordering.</p>{% endif %}</article>
+{% empty %}<div class="panel portal-panel">No reorder suggestions right now.</div>{% endfor %}</section>
+{% endblock %}

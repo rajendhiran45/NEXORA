@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | NEXORA{% endblock %}
+{% block breadcrumb %}{{ page_title }}{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">BUSINESS INSIGHTS</span><h1>{{ page_title }}</h1><p>Review results for your accessible branches.</p></div></section>
+<form method="get" class="panel insight-filter"><label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" required></label><label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" required></label><button class="primary-button">Apply dates</button></form>
+{% if error %}<div class="notice-card notice-error" role="alert">{{ error }}</div>{% endif %}
+<div class="insight-metrics">
+ <article class="panel"><small>Net sales, excluding tax</small><strong>₹{{ totals.revenue|floatformat:2 }}</strong></article>
+ <article class="panel"><small>Estimated cost of goods</small><strong>₹{{ totals.cost|floatformat:2 }}</strong></article>
+ <article class="panel"><small>Operating expenses</small><strong>₹{{ totals.expenses|floatformat:2 }}</strong></article>
+ <article class="panel"><small>Estimated profit</small><strong>₹{{ totals.profit|floatformat:2 }}</strong></article>
+</div>
+<p class="form-footnote">Profit uses current product costs for units sold, less discounts, loyalty redemptions and operating expenses. Linked inventory purchases are excluded from operating expenses to avoid double counting. Historical costs may differ.</p>
+{% if kind == 'branches' %}<section class="panel portal-panel insight-section"><h2>Net sales by branch</h2>
+{% for row in report_rows %}<div class="branch-bar-row"><span>{{ row.branch.name }} · {{ row.branch.business.name }}</span><strong>₹{{ row.revenue|floatformat:2 }}</strong><div class="branch-bar-track"><div style="width:{{ row.revenue_percent }}%"></div></div></div>{% empty %}<p>No accessible branches.</p>{% endfor %}</section>{% endif %}
+<section class="panel portal-panel insight-section"><h2>Branch comparison</h2><div class="table-wrap"><table class="nexora-table"><thead><tr><th>Branch</th><th>Invoices</th><th>Net sales</th><th>Est. cost</th><th>Expenses</th><th>Est. profit</th></tr></thead><tbody>
+{% for row in report_rows %}<tr><td><b>{{ row.branch.name }}</b><small>{{ row.branch.business.name }}</small></td><td>{{ row.count }}</td><td>₹{{ row.revenue|floatformat:2 }}</td><td>₹{{ row.cost|floatformat:2 }}</td><td>₹{{ row.expenses|floatformat:2 }}</td><td>₹{{ row.profit|floatformat:2 }}</td></tr>
+{% empty %}<tr><td colspan="6">No accessible branches.</td></tr>{% endfor %}</tbody></table></div></section>
+{% if kind == 'profit' %}<section class="panel portal-panel insight-section"><h2>Product margins</h2><p class="form-footnote">Top 20 products by line revenue. Margins use current cost before invoice discounts and tax.</p><div class="table-wrap"><table class="nexora-table"><thead><tr><th>Product</th><th>Units</th><th>Line revenue</th><th>Est. margin</th></tr></thead><tbody>
+{% for p in products %}<tr><td>{{ p.product__name }}</td><td>{{ p.units }}</td><td>₹{{ p.revenue|floatformat:2 }}</td><td>₹{{ p.margin|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4">No sales in this period.</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}
